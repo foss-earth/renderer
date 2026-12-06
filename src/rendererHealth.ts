@@ -1,8 +1,11 @@
 import type { AbstractEngine, Scene } from "@babylonjs/core";
+import { createShaderCompilationObserver } from "./shaderCompilation.js";
+import { describeShaderOwners } from "./shaderOwners.js";
 
 export interface RendererHealthSource {
   engine: Partial<Pick<AbstractEngine, "frameId" | "onBeginFrameObservable" | "onEndFrameObservable" | "onContextLostObservable" | "onContextRestoredObservable">>;
-  scene?: Partial<Pick<Scene, "onBeforeRenderObservable" | "onAfterRenderObservable">>;
+  /** `meshes`, `materials` and `lights` only name who uses a shader that fails to compile. */
+  scene?: Partial<Pick<Scene, "onBeforeRenderObservable" | "onAfterRenderObservable" | "meshes" | "materials" | "lights">>;
   isRendering?(): boolean;
 }
 
@@ -11,6 +14,8 @@ export function observeRendererHealth(source: RendererHealthSource, options: {
   now(): number;
   /** Called for the first four distinct errors, for the host's persistent trail. */
   onError?(message: string): void;
+  /** Called for the first four distinct shader modules that fail to compile, with the first compiler message and who uses the shader. */
+  onShaderFailure?(summary: string): void;
 }) {
   const attachedAtMs = options.now();
   let disposed = false;
@@ -24,6 +29,8 @@ export function observeRendererHealth(source: RendererHealthSource, options: {
   let device: Pick<EventTarget, "addEventListener" | "removeEventListener"> | null = null;
   const errors: Array<{ name: string; message: string; shortened: boolean; count: number; firstMs: number; lastMs: number; engineFrame: number | null; phase: string }> = [];
   const stops: Array<() => void> = [];
+  const shaders = createShaderCompilationObserver({ now: options.now, engineFrame: () => source.engine.frameId ?? null, phase: () => phase,
+    owners: module => describeShaderOwners({ engine: source.engine, scene: source.scene }, module), onFailure: options.onShaderFailure });
   const setPhase = (next: string) => { phase = next; phaseAtMs = options.now(); };
   const onError: EventListener = event => {
     if (disposed) return;
@@ -42,13 +49,14 @@ export function observeRendererHealth(source: RendererHealthSource, options: {
     try { if (trailErrors++ < 4) options.onError?.(`${name} at engine frame ${source.engine.frameId ?? "unknown"}: ${message}`); }
     catch { /* Diagnostics must never interrupt native error dispatch. */ }
   };
-  const detachDevice = () => { device?.removeEventListener("uncapturederror", onError); device = null; };
+  const detachDevice = () => { device?.removeEventListener("uncapturederror", onError); device = null; shaders.detach(); };
   const bindDevice = () => {
     detachDevice();
     // Babylon 8.56.2 exposes the shared device through this pinned-version port.
     const engine = source.engine as typeof source.engine & { device?: typeof device; _device?: typeof device };
     device = engine.device ?? engine._device ?? null;
     device?.addEventListener("uncapturederror", onError);
+    shaders.attach(device);
   };
   const begin = source.engine.onBeginFrameObservable?.add(() => {
     if (disposed) return;
@@ -72,12 +80,15 @@ export function observeRendererHealth(source: RendererHealthSource, options: {
     snapshot() {
       const now = options.now();
       const age = (at: number | null) => at === null ? null : Math.max(0, now - at);
-      return { version: 1, capturedAtMs: now, attachedAtMs, phase, phaseAgeMs: age(phaseAtMs),
+      return { version: 2, capturedAtMs: now, attachedAtMs, phase, phaseAgeMs: age(phaseAtMs),
         schedulerActive: source.isRendering?.() ?? null, engineFrame: source.engine.frameId ?? null,
         frames: { begun, sceneBegun, sceneCompleted, ended, lastBeginAgeMs: age(lastBeginMs), lastSceneAgeMs: age(lastSceneMs), lastEndAgeMs: age(lastEndMs), maxFrameGapMs },
         gpu: { listening: device !== null, lost, losses, restorations, errorCount, droppedErrors, errors: errors.map(error => ({ ...error })) },
+        shaders: shaders.snapshot(),
         limitation: "CPU frame completion does not prove that the GPU presented the picture. No GPU fences or readbacks are added." };
     },
-    dispose() { if (disposed) return; disposed = true; detachDevice(); for (const stop of stops) stop(); },
+    /** Text for its own report file: shader compilation counts, and each failure's compiler messages, users and source. */
+    shaderReport: () => shaders.report(),
+    dispose() { if (disposed) return; disposed = true; detachDevice(); shaders.dispose(); for (const stop of stops) stop(); },
   };
 }

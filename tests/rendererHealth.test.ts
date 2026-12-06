@@ -18,6 +18,15 @@ function gpuError(device: EventTarget, message: string) {
   device.dispatchEvent(Object.assign(new Event("uncapturederror"), { error: { message, constructor: { name: "GPUValidationError" } } }));
 }
 
+/** A device whose shader modules answer `getCompilationInfo()`, as a browser's does. */
+class ShaderDevice extends EventTarget {
+  constructor(private readonly answers: (code: string) => Array<{ type: string; message: string; lineNum?: number; linePos?: number }>) { super(); }
+  createShaderModule(descriptor: { label?: string; code: string }) {
+    return { descriptor, getCompilationInfo: () => Promise.resolve({ messages: this.answers(descriptor.code) }) };
+  }
+}
+const settled = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+
 describe("renderer health observations", () => {
   it("distinguishes preparation, scene rendering and CPU frame completion with ages, without scheduling work", () => {
     const f = fixture();
@@ -67,5 +76,39 @@ describe("renderer health observations", () => {
       expect(f.health.snapshot().gpu.errorCount).toBe(1);
       expect(f.engine.onBeginFrameObservable.hasObservers()).toBe(false);
     } finally { f.close(); }
+  });
+
+  it("explains a shader that failed to compile and follows the device through loss and restoration", async () => {
+    const engine = new NullEngine();
+    const scene = new Scene(engine);
+    const failing = (code: string) => code.includes("broken") ? [{ type: "error", message: "unknown identifier 'broken'", lineNum: 2, linePos: 7 }] : [];
+    const first = new ShaderDevice(failing), replacement = new ShaderDevice(failing);
+    Object.assign(engine, { _device: first });
+    const onShaderFailure = vi.fn();
+    const health = observeRendererHealth({ engine, scene, isRendering: () => false }, { now: () => 250, onShaderFailure });
+    try {
+      first.createShaderModule({ label: "vertex", code: "fn main() {}" });
+      first.createShaderModule({ label: "fragment", code: "fn main() {\n  let a = broken;\n}" });
+      await settled();
+      expect(health.snapshot()).toMatchObject({ version: 2, shaders: { attached: true, observed: 2, compiled: 1, failed: 1,
+        failures: [{ label: "fragment", engineFrame: engine.frameId, messages: [{ lineNum: 2, linePos: 7 }], owners: { scene: { lightCount: 0 } } }] } });
+      expect(onShaderFailure).toHaveBeenCalledOnce();
+      expect(onShaderFailure.mock.calls[0]![0]).toContain("unknown identifier 'broken'");
+      expect(health.shaderReport()).toContain("    Full source:");
+
+      engine.onContextLostObservable.notifyObservers(engine);
+      expect(Object.prototype.hasOwnProperty.call(first, "createShaderModule")).toBe(false);
+      expect(health.snapshot().shaders.attached).toBe(false);
+      Object.assign(engine, { _device: replacement });
+      engine.onContextRestoredObservable.notifyObservers(engine);
+      replacement.createShaderModule({ label: "fragment", code: "let broken2 = broken;" });
+      await settled();
+      expect(health.snapshot().shaders).toMatchObject({ attached: true, observed: 3, failed: 2 });
+
+      health.dispose();
+      expect(Object.prototype.hasOwnProperty.call(replacement, "createShaderModule")).toBe(false);
+      replacement.createShaderModule({ label: "fragment", code: "broken" });
+      expect(health.snapshot().shaders.observed).toBe(3);
+    } finally { health.dispose(); scene.dispose(); engine.dispose(); }
   });
 });

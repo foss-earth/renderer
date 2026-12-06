@@ -56,7 +56,7 @@ a terminal readiness signal continues adaptive checking until cancelled.
   `./diagnostics`, `./frame-budget.css`, `./package.json`; ESM/declarations.
 - Runtime closure: zero required npm dependencies; the optional Babylon
   adapter has exact peer `@babylonjs/core@8.56.2`. It must reuse the host's copy.
-  Optional panel/catalogue types use public `@foss-earth/ui@0.1.0`;
+  Optional panel/catalogue types use public `@g-ai/3d-ui@0.1.0`;
   the renderer JavaScript imports none of its implementation. Current tests
   require a new checked private UI archive including its pure
   `MeshInspectorPanelPort`; no current archive is accepted for this increment.

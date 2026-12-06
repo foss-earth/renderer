@@ -26,3 +26,5 @@ export { DynamicResolutionController, DYNAMIC_RESOLUTION_UNTIMED_NOTE } from "./
 export type { DynamicResolutionOptions, DynamicResolutionSample } from "./dynamicResolution.js";
 export { resolveSpatialUpscalingState, rcasSharpnessToAttenuation, SPATIAL_UPSCALING_MODES, SPATIAL_UPSCALING_WEBGL1_NOTE } from "./spatialUpscaling.js";
 export type { SpatialUpscalingMode, SpatialUpscalingRequest, SpatialUpscalingState } from "./spatialUpscaling.js";
+export { clampPaniniShape, isPaniniIdentity, paniniEdgeStretch, paniniEdgeVerticalFovRad, paniniFromHorizontalFov, paniniFromSourceTangents, paniniMiddleVerticalFovRad, paniniOutputRay, paniniOutputToSourceNdc, paniniRayToOutputNdc, paniniSourceFootprint, paniniSourceToOutputNdc, PANINI_MAX_HORIZONTAL_FOV_RAD, RECTILINEAR_SHAPE, STANDARD_PANINI_SHAPE } from "./panini.js";
+export type { PaniniProjection, PaniniShape } from "./panini.js";

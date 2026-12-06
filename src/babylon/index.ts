@@ -28,6 +28,10 @@ export { profileBabylonScene, canTimeGpuFrames, acquireGpuFrameTime } from "./fr
 export type { GpuFrameTimeLease } from "./frameProfiler.js";
 export { createSpatialUpscalingPasses, registerSpatialUpscalingShaders } from "./spatialUpscalingPostProcess.js";
 export type { SpatialUpscalingPasses, SpatialUpscalingSync } from "./spatialUpscalingPostProcess.js";
+export { createPaniniPass, isPaniniWarped, paniniProjectionForCamera, paniniWarpProjection, registerPaniniShaders } from "./paniniPostProcess.js";
+export type { PaniniPass, PaniniPassOptions } from "./paniniPostProcess.js";
+export { createPaniniGeometry, PaniniGeometryPlugin, PANINI_VERTEX_GLSL, PANINI_VERTEX_WGSL, paniniDisplacedPoint, paniniDrawnProjection, paniniPickCoordinates, paniniVertexUniforms } from "./paniniGeometry.js";
+export type { PaniniGeometry, PaniniGeometryOptions } from "./paniniGeometry.js";
 export { createFrameProfileSession, bindFrameProfileSettings } from "./frameProfileSession.js";
 export type { FrameProfileSession, FrameProfileSessionOptions, GpuTimingStatus } from "./frameProfileSession.js";
 export { createGpuMemorySource, textureBytes, texelBytes, ownerFromName } from "./gpuMemorySource.js";

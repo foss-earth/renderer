@@ -1,5 +1,5 @@
 import { FreeCamera, Mesh, MeshBuilder, NullEngine, Scene, StandardMaterial, SubMesh, Vector3, type Camera } from "@babylonjs/core";
-import { createSettingsRegistry } from "@foss-earth/ui/settings";
+import { createSettingsRegistry } from "@g-ai/3d-ui/settings";
 import { describe, expect, it, vi } from "vitest";
 import { createBabylonRendererLifecycle } from "../src/babylon/rendererLifecycle.js";
 import { DYNAMIC_RESOLUTION_UNTIMED_NOTE } from "../src/dynamicResolution.js";

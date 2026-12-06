@@ -1,6 +1,6 @@
 import { Observable, type AbstractEngine, type Scene } from "@babylonjs/core";
 import { describe, expect, it } from "vitest";
-import { createSettingsRegistry } from "@foss-earth/ui/settings";
+import { createSettingsRegistry } from "@g-ai/3d-ui/settings";
 import { FRAME_PROFILING_IDS, frameProfilingParameters } from "../src/settings/profiling.js";
 import { bindFrameProfileSettings, createFrameProfileSession } from "../src/babylon/frameProfileSession.js";
 

@@ -2,7 +2,7 @@ import type { RendererMode, RendererSelection } from "../rendererTypes.js";
 import { getRendererLabel } from "../rendererStartNote.js";
 import { RENDERER_FALLBACK_RETRY_MS } from "../rendererPreference.js";
 import type { RendererAdvice } from "../rendererAdvice.js";
-import type { SettingsRegistry } from "@foss-earth/ui/settings";
+import type { SettingsRegistry } from "@g-ai/3d-ui/settings";
 import type { RendererPanelUiPort, RendererPanelSection } from "./types.js";
 
 const RENDERER_CHOICE_NAME = "foss-earth-renderer";

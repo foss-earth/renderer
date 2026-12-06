@@ -1,4 +1,4 @@
-import type { ParameterSpec } from "@foss-earth/ui/settings";
+import type { ParameterSpec } from "@g-ai/3d-ui/settings";
 export { FRAME_PROFILING_IDS, frameProfilingParameters } from "./profiling.js";
 
 export const RENDERER_TAB = "renderer";

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSettingsRegistry } from "@foss-earth/ui/settings";
+import { createSettingsRegistry } from "@g-ai/3d-ui/settings";
 import { describe, expect, it, vi } from "vitest";
 import { createRendererPanel } from "../src/panel/rendererPanel.js";
 import type { RendererChoiceGroupOptions, RendererPanelUiPort, RendererPanelSection } from "../src/panel/types.js";

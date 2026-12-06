@@ -31,7 +31,7 @@ delete environment.NODE_OPTIONS;
 delete environment.RENDERER_FORBID_PEERS;
 const digests = {};
 const dependencies = {};
-for (const [argument, name] of [["renderer", "@foss-earth/renderer"], ["ui", "@foss-earth/ui"], ["babylon", "@babylonjs/core"], ["typescript", "typescript"]]) {
+for (const [argument, name] of [["renderer", "@foss-earth/renderer"], ["ui", "@g-ai/3d-ui"], ["babylon", "@babylonjs/core"], ["typescript", "typescript"]]) {
   assert.ok(args[argument], `Missing --${argument}`);
   const artifact = path.resolve(args[argument]);
   const sha256 = createHash("sha256").update(readFileSync(artifact)).digest("hex");
@@ -52,7 +52,7 @@ const run = (command, argv, log, options = {}) => {
   return readFileSync(filename, "utf8");
 };
 run("npm", ["install", "--offline", "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund", "--cache", path.join(ownerBuild, "npm-cache")], "install.log");
-for (const [name, version] of [["@foss-earth/renderer", "0.1.0"], ["@foss-earth/ui", "0.1.0"], ["@babylonjs/core", "8.56.2"], ["typescript", "5.9.3"]]) {
+for (const [name, version] of [["@foss-earth/renderer", "0.1.0"], ["@g-ai/3d-ui", "0.1.0"], ["@babylonjs/core", "8.56.2"], ["typescript", "5.9.3"]]) {
   const metadata = JSON.parse(readFileSync(path.join(workspace, "node_modules", name, "package.json"), "utf8"));
   assert.equal(metadata.name, name);
   assert.equal(metadata.version, version, `Unexpected installed ${name} version`);
@@ -70,7 +70,7 @@ registerHooks({ resolve(specifier, context, next) {
   if (result.url.startsWith("file:")) {
     const resolved = realpathSync(fileURLToPath(result.url));
     if (!resolved.startsWith(root)) throw new Error("OUTSIDE_ISOLATED_WORKSPACE: " + resolved);
-    if (process.env.RENDERER_FORBID_PEERS === "1" && /[/\\\\]node_modules[/\\\\](?:@babylonjs[/\\\\]core|@foss-earth[/\\\\]ui|react(?:-dom)?)(?:[/\\\\]|$)/.test(resolved)) throw new Error("PURE_CORE_IMPORTED_PEER: " + resolved);
+    if (process.env.RENDERER_FORBID_PEERS === "1" && /[/\\\\]node_modules[/\\\\](?:@babylonjs[/\\\\]core|@g-ai[/\\\\]3d-ui|react(?:-dom)?)(?:[/\\\\]|$)/.test(resolved)) throw new Error("PURE_CORE_IMPORTED_PEER: " + resolved);
   } else if (!result.url.startsWith("node:")) throw new Error("NON_LOCAL_MODULE: " + result.url);
   return result;
 }});
@@ -91,7 +91,7 @@ const profile = profiling.createFrameProfileSession({ profiler, measure: () => (
 profile.frame(0); profiler.addDuration("render", 3); at = 16; profile.frame();
 assert.equal(profiler.summary().measuredMeanMs, 3); profile.dispose();
 await assert.rejects(import("@babylonjs/core"), /PURE_CORE_IMPORTED_PEER/);
-await assert.rejects(import("@foss-earth/ui/settings"), /PURE_CORE_IMPORTED_PEER/);
+await assert.rejects(import("@g-ai/3d-ui/settings"), /PURE_CORE_IMPORTED_PEER/);
 console.log("Pure installed root/core loaded with Babylon/UI/React imports and browser global reads forbidden; negative controls rejected.");
 `);
 writeFileSync(path.join(workspace, "consumer.mjs"), `
@@ -102,7 +102,7 @@ import { createBabylonRendererLifecycle, whenMeshesReady, createFrameProfileSess
 import { createRendererPanel, createFrameBudgetPanel } from "@foss-earth/renderer/panel";
 import { RENDERER_PARAMETERS, frameProfilingParameters } from "@foss-earth/renderer/settings";
 import { createMeshInspector, createVectorDebugDrawing, createPerformanceMetrics } from "@foss-earth/renderer/diagnostics";
-import { createSettingsRegistry } from "@foss-earth/ui/settings";
+import { createSettingsRegistry } from "@g-ai/3d-ui/settings";
 import { FreeCamera, NullEngine, Scene, Vector3 } from "@babylonjs/core";
 assert.equal(typeof createBrowserRenderScheduler, "function");
 assert.equal(typeof createRendererPanel, "function");
@@ -151,8 +151,8 @@ import { createBabylonRendererLifecycle, createCanvasTextureDevicePorts, createI
 import { createRendererPanel, createFrameBudgetPanel, type FrameBudgetPanelOptions, type RendererPanelUiPort, type RendererPanelOptions } from "@foss-earth/renderer/panel";
 import { RENDERER_PARAMETERS, frameProfilingParameters } from "@foss-earth/renderer/settings";
 import { createMeshInspector, createVectorDebugDrawing, createPerformanceMetrics, type VectorDebugDrawingOptions } from "@foss-earth/renderer/diagnostics";
-import { createSettingsRegistry, type ParameterSpec } from "@foss-earth/ui/settings";
-import type { MeshInspectorPanelPort } from "@foss-earth/ui";
+import { createSettingsRegistry, type ParameterSpec } from "@g-ai/3d-ui/settings";
+import type { MeshInspectorPanelPort } from "@g-ai/3d-ui";
 const parameters: readonly ParameterSpec[] = RENDERER_PARAMETERS;
 const registry = createSettingsRegistry(); registry.register(parameters);
 const identity: RendererIdentity = { rendererId: "fixture", backendId: "actual-host", deviceId: "one-device" };
@@ -185,7 +185,7 @@ for (const name of ["pure", "public"]) {
   const files = program.getSourceFiles().map(source => realpathSync(source.fileName));
   for (const filename of files) {
     assert.ok(filename.startsWith(root), "Declaration closure escaped workspace: " + filename);
-    if (name === "pure") assert.ok(!/[/\\\\]node_modules[/\\\\](?:@babylonjs[/\\\\]core|@foss-earth[/\\\\]ui|react(?:-dom)?)(?:[/\\\\]|$)|[/\\\\]lib\\.dom(?:\\.|\\.d\\.ts)/.test(filename), "Pure declaration loaded peer/DOM source: " + filename);
+    if (name === "pure") assert.ok(!/[/\\\\]node_modules[/\\\\](?:@babylonjs[/\\\\]core|@g-ai[/\\\\]3d-ui|react(?:-dom)?)(?:[/\\\\]|$)|[/\\\\]lib\\.dom(?:\\.|\\.d\\.ts)/.test(filename), "Pure declaration loaded peer/DOM source: " + filename);
   }
   console.log(JSON.stringify({ name, declarationFiles: files }));
 }

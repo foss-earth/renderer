@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFrameProfiler } from "../src/profiling/frameProfiler.js";
 import { bindFrameProfileSettings, createFrameProfileSession } from "../src/babylon/frameProfileSession.js";
 import { FRAME_PROFILING_IDS, frameProfilingParameters } from "../src/settings/profiling.js";
-import { createSettingsRegistry } from "@foss-earth/ui/settings";
+import { createSettingsRegistry } from "@g-ai/3d-ui/settings";
 import { createFrameBudgetPanel as createInjectedFrameBudgetPanel } from "../src/panel/frameBudgetPanel.js";
 
-import { createIconButton, createParameterControl } from "@foss-earth/ui/browser";
+import { createIconButton, createParameterControl } from "@g-ai/3d-ui/browser";
 
 let hostTime = 0;
 const hostListeners = new Set<() => void>();

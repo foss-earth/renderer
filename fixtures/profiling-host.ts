@@ -1,7 +1,7 @@
 import { createFrameProfileSession, bindFrameProfileSettings, createCanvasTextureDevicePorts, createTextureTransferTracker } from "@foss-earth/renderer/babylon";
 import { createFrameBudgetPanel, type FrameBudgetPanelOptions } from "@foss-earth/renderer/panel";
 import { frameProfilingParameters } from "@foss-earth/renderer/settings";
-import type { SettingsRegistry } from "@foss-earth/ui/settings";
+import type { SettingsRegistry } from "@g-ai/3d-ui/settings";
 import type { Scene } from "@babylonjs/core";
 
 /** This fixture defines the public wiring; the host supplies the shared frame and policy. */

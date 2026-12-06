@@ -2,7 +2,7 @@ import type { FrameProfileSummary, FrameSectionStats } from "../profiling/frameP
 import type { FrameProfileSession, GpuTimingStatus } from "../profiling/frameProfileSession.js";
 import { FRAME_PROFILING_IDS } from "../profiling/ids.js";
 import { createResourceStreamsView } from "./resourceStreamsView.js";
-import type { SettingsRegistry } from "@foss-earth/ui/settings";
+import type { SettingsRegistry } from "@g-ai/3d-ui/settings";
 export interface FrameBudgetControl { element: HTMLElement; update(): void; destroy(): void }
 
 export interface FrameBudgetPanelOptions {

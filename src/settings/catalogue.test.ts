@@ -1,4 +1,4 @@
-import { createSettingsRegistry, URL_PARAMETER_PREFIX, type DeviceContext } from "@foss-earth/ui/settings";
+import { createSettingsRegistry, URL_PARAMETER_PREFIX, type DeviceContext } from "@g-ai/3d-ui/settings";
 import { describe, expect, it } from "vitest";
 import { RENDERER_PARAMETERS } from "./catalogue.js";
 

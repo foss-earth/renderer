@@ -12,15 +12,15 @@ The pure contracts initialize no device, scene, backend or global singleton. The
 | `/browser` | `createBrowserRenderScheduler`, with optional frame ports and a browser animation-frame fallback. Creates one core scheduler. `observeResourceTiming` and `readHeapBytes` feed the network and memory sources. `observeRendererHealth` observes supplied engine/scene frame boundaries and full native GPU errors without importing the Babylon runtime or scheduling work. |
 | `/babylon` | Backend and scene bootstrap, presentation probe and candidates, scene readiness, browser environment factories, supplied-runtime lifecycle, texture upload and transfer helpers. Optional peer `@babylonjs/core@8.56.2`. |
 | `/panel` | Renderer panel and frame budget panel, built from a supplied registry, document/input realm and UI-owned factories. |
-| `/settings` | Renderer parameter records and experiment/legacy 360 handoff views. Uses public types from `@foss-earth/ui/settings`. |
+| `/settings` | Renderer parameter records and experiment/legacy 360 handoff views. Uses public types from `@g-ai/3d-ui/settings`. |
 | `/profiling` | Rolling timing summaries and traces, resource streams for the streamgraphs, network and memory sources, and injected measurement-session lifetime. Also exported by the root. Needs a host monotonic clock. |
-| `/frame-budget.css` | Styles for the frame budget table. Generic control and section styles come from [`@foss-earth/ui`](https://github.com/foss-earth/ui). |
+| `/frame-budget.css` | Styles for the frame budget table. Generic control and section styles come from [`@g-ai/3d-ui`](https://github.com/g-AI-org/3d-ui). |
 | `/diagnostics` | Mesh inspector, vector drawing and performance metrics over the host scene. Canvas device, clock, memory and feature readings are injected. |
 | `/vite` | Node-only Vite plugins `babylonShaderChunks()` and `babylonBarrels()`, with `BABYLON_SHADER_GROUPS` and `BABYLON_BARREL`. See [Babylon build support](docs/vite.md). |
 | `/google-TS` | TypeScript reference for Google tile geometry decoding, `createTypeScriptGoogleCore`. Worker only. |
 | `/google-WASM`, `/google-WASM/worker` | Its Rust/WebAssembly twin and the Google preparation worker kernel. `/google-WASM/wasm` is the binary. See [google-WASM](google-WASM/README.md). |
 
-Entries are ESM JavaScript with declarations in `dist/`; the Google twins ship as JavaScript with declarations in their own folders. Babylon, `@foss-earth/ui` and Vite are optional peers. Pure consumers need none of them; `@foss-earth/ui` is used for types only. Loading the Babylon entry imports backend code but constructs no engine or scene.
+Entries are ESM JavaScript with declarations in `dist/`; the Google twins ship as JavaScript with declarations in their own folders. Babylon, `@g-ai/3d-ui` and Vite are optional peers. Pure consumers need none of them; `@g-ai/3d-ui` is used for types only. Loading the Babylon entry imports backend code but constructs no engine or scene.
 
 Further documents: [host ports](docs/host-contracts.md) and [borrowed frame and native retirement](docs/native-frame-retirement.md).
 
@@ -227,7 +227,7 @@ A resource no source measures is shown as not available, never as zero. Measurin
 
 ## Development
 
-`@foss-earth/renderer` has an optional peer and dev dependency on `@foss-earth/ui`, which it names by a version that is not published. Its own `npm install`, tests and build therefore do not work on their own yet. Develop it through the app, which uses libraries straight from their checkouts: see [local source](https://github.com/foss-earth/app#local-source).
+`@foss-earth/renderer` has an optional peer and dev dependency on `@g-ai/3d-ui`, which it names by a version that is not published. Its own `npm install`, tests and build therefore do not work on their own yet. Develop it through the app, which uses libraries straight from their checkouts: see [local source](https://github.com/foss-earth/app#local-source).
 
 The checks in `package.json` are `typecheck`, `lint`, `test` (Vitest, 50% of workers), `build` and `test:consumer`. The consumer test loads the emitted public exports and shares one fake frame queue with a Babylon `NullEngine` adapter, and compiles the pure API with `ES2022` and no DOM library or Node types. The Google twins have `build:wasm`, `check:wasm` and `test:wasm`; see [google-WASM](google-WASM/README.md).
 

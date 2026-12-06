@@ -1,4 +1,4 @@
-import type { ParameterHome, ParameterSpec } from "@foss-earth/ui/settings";
+import type { ParameterHome, ParameterSpec } from "@g-ai/3d-ui/settings";
 
 /**
  * Frame profiling, for the frame budget panel. Measuring costs a little on

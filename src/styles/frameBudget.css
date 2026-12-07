@@ -16,13 +16,13 @@
   width: 100%;
   border-collapse: collapse;
   font-family: "SF Mono", Menlo, monospace;
-  font-size: 11px;
+  font-size: calc(11px * var(--ui-font-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 
 .foss-earth-frame-budget th,
 .foss-earth-frame-budget td {
-  padding: 3px 4px;
+  padding: calc(3px * var(--ui-padding-scale, 1)) calc(4px * var(--ui-padding-scale, 1));
   border-bottom: 1px solid var(--foss-earth-frame-budget-line, rgba(148, 163, 184, 0.24));
   text-align: right;
   white-space: nowrap;
@@ -37,7 +37,7 @@
 .foss-earth-frame-budget thead th,
 .foss-earth-frame-budget__group th {
   color: var(--foss-earth-frame-budget-muted, inherit);
-  font-size: 10px;
+  font-size: calc(10px * var(--ui-font-scale, 1));
   font-weight: 700;
   text-transform: uppercase;
   opacity: 0.72;
@@ -60,7 +60,7 @@
 }
 
 .foss-earth-streams__caption {
-  font-size: 11px;
+  font-size: calc(11px * var(--ui-font-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -83,7 +83,7 @@
   padding: 0;
   list-style: none;
   font-family: "SF Mono", Menlo, monospace;
-  font-size: 10px;
+  font-size: calc(10px * var(--ui-font-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 

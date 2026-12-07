@@ -1,10 +1,17 @@
-import { Effect, FreeCamera, NullEngine, Scene, Vector3, type Camera } from "@babylonjs/core";
+import { Effect, FreeCamera, NullEngine, PostProcess, Scene, Vector3, type Camera } from "@babylonjs/core";
 import { ShaderStore } from "@babylonjs/core/Engines/shaderStore.js";
 import { describe, expect, it, vi } from "vitest";
+import { createPaniniPass } from "./paniniPostProcess.js";
 import { EASU_FRAGMENT_GLSL, EASU_FRAGMENT_WGSL, RCAS_FRAGMENT_GLSL, RCAS_FRAGMENT_WGSL, createSpatialUpscalingPasses } from "./spatialUpscalingPostProcess.js";
 
 function live(camera: Camera): number {
   return (camera as Camera & { _postProcesses: unknown[] })._postProcesses.filter(Boolean).length;
+}
+
+function names(camera: Camera): string[] {
+  return (camera as Camera & { _postProcesses: Array<PostProcess | null> })._postProcesses
+    .filter((pass): pass is PostProcess => Boolean(pass))
+    .map(pass => pass.name);
 }
 
 describe("spatial upscaling passes", () => {
@@ -47,6 +54,33 @@ describe("spatial upscaling passes", () => {
     } finally {
       passes.dispose();
       passes.dispose();
+      scene.dispose();
+      engine.dispose();
+    }
+  });
+
+  it("T9: keeps ExposureToneMap at index 0 before EASU, RCAS, and Panini", () => {
+    const engine = new NullEngine();
+    const scene = new Scene(engine);
+    const camera = new FreeCamera("cam", Vector3.Zero(), scene);
+    scene.activeCamera = camera;
+    Effect.ShadersStore.exposureToneMapTestPixelShader = "varying vec2 vUV; uniform sampler2D textureSampler; void main(void) { gl_FragColor = texture2D(textureSampler, vUV); }";
+    const exposure = new PostProcess("ExposureToneMap", "exposureToneMapTest", null, null, 1, camera);
+    const upscaling = createSpatialUpscalingPasses(scene, engine);
+    const panini = createPaniniPass(scene, engine);
+    try {
+      panini.sync(true);
+      upscaling.sync({ easu: true, rcas: true, attenuation: 0.5, renderScale: 0.67 });
+      panini.sync(true);
+      expect(names(camera)).toEqual(["ExposureToneMap", "EASU", "RCAS", "Panini"]);
+      expect((exposure as unknown as { _options: number })._options).toBeCloseTo(0.67, 4);
+      upscaling.sync({ easu: false, rcas: false, attenuation: 0.5, renderScale: 1 });
+      expect(names(camera)).toEqual(["ExposureToneMap", "Panini"]);
+      expect((exposure as unknown as { _options: number })._options).toBeCloseTo(1, 4);
+    } finally {
+      panini.dispose();
+      upscaling.dispose();
+      exposure.dispose(camera);
       scene.dispose();
       engine.dispose();
     }

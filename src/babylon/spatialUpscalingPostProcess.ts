@@ -282,6 +282,8 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
 
 const EASU_KEY = "easuPixelShader";
 const RCAS_KEY = "rcasPixelShader";
+const EXPOSURE_TONEMAP_NAME = "ExposureToneMap";
+const PANINI_NAME = "Panini";
 
 /** Registers both languages. Barrel index files are not imported: their side effects are stripped. */
 export function registerSpatialUpscalingShaders(): void {
@@ -329,7 +331,9 @@ function setRatio(pass: PostProcess, ratio: number): void {
 /**
  * Attaches EASU, then RCAS, to the active camera. EASU's ratio is the internal
  * render scale, so the scene is drawn into that smaller target and reconstructed
- * to the canvas. The browser scaling path attaches nothing.
+ * to the canvas. When `ExposureToneMap` is present at index 0, EASU attaches
+ * immediately after it (index 1) and mirrors its ratio onto `ExposureToneMap`
+ * so the scene renders at `renderScale` into HDR, tone-maps, then EASU upscales.
  */
 export function createSpatialUpscalingPasses(scene: Scene, engine: AbstractEngine): SpatialUpscalingPasses {
   let disposed = false;
@@ -361,9 +365,15 @@ export function createSpatialUpscalingPasses(scene: Scene, engine: AbstractEngin
     easu = null;
     rcas = null;
   };
-  const bind = (pass: PostProcess, index: number | null): void => {
-    if (!camera || attached(pass)) return;
-    camera.attachPostProcess(pass, index);
+  const bindAt = (pass: PostProcess, targetIndex: number | null): void => {
+    if (!camera) return;
+    const list = passesOf(camera);
+    const current = list.indexOf(pass);
+    if (current !== -1) {
+      if (targetIndex === null || current === targetIndex) return;
+      detach(pass);
+    }
+    camera.attachPostProcess(pass, targetIndex);
   };
   const ensurePass = (name: string, fragment: string, uniforms: string[], apply: (effect: Effect, pass: PostProcess) => void): PostProcess => {
     const pass = new PostProcess(name, fragment, {
@@ -377,16 +387,23 @@ export function createSpatialUpscalingPasses(scene: Scene, engine: AbstractEngin
     pass.onApply = effect => apply(effect, pass);
     return pass;
   };
+  const syncExposureToneMapRatio = (targetRatio: number): void => {
+    if (!camera) return;
+    const exposurePass = passesOf(camera).find(p => p?.name === EXPOSURE_TONEMAP_NAME);
+    if (exposurePass) setRatio(exposurePass, targetRatio);
+  };
   const reconcile = (): void => {
     if (disposed || suspended) return;
     const next = scene.activeCamera;
     if (camera && camera !== next) {
       if (easu) detach(easu);
       if (rcas) detach(rcas);
+      syncExposureToneMapRatio(1);
     }
     camera = next;
     if (!wantedEasu && !wantedRcas) {
       destroyPasses();
+      syncExposureToneMapRatio(1);
       return;
     }
     if (!camera) return;
@@ -405,8 +422,18 @@ export function createSpatialUpscalingPasses(scene: Scene, engine: AbstractEngin
     if (!wantedRcas && rcas) { destroyPass(rcas); rcas = null; }
     if (easu) setRatio(easu, renderScale);
     if (rcas) setRatio(rcas, 1);
-    if (easu) bind(easu, 0);
-    if (rcas) bind(rcas, null);
+    syncExposureToneMapRatio(easu ? renderScale : 1);
+
+    const list = passesOf(camera);
+    const exposureIndex = list.findIndex(p => p?.name === EXPOSURE_TONEMAP_NAME);
+    const easuSlot = exposureIndex >= 0 ? exposureIndex + 1 : 0;
+    if (easu) bindAt(easu, easuSlot);
+    if (rcas) {
+      const updatedList = passesOf(camera);
+      const paniniIndex = updatedList.findIndex(p => p?.name === PANINI_NAME);
+      const rcasSlot = paniniIndex >= 0 ? paniniIndex : null;
+      bindAt(rcas, rcasSlot);
+    }
   };
 
   const cameraObserver = scene.onActiveCameraChanged.add(() => reconcile());
